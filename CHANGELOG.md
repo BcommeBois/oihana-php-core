@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
 ### Added
 - **Accessors**
   - Add the `oihana\core\accessors\resolveParentPath()` function : the container that holds the last segment of a key path, found **without writing anything** — `null` as soon as a step is missing, holds `null`, is an uninitialized typed property or holds a scalar. The reading counterpart of `resolveReferencePath()`, which creates the missing steps a write needs.
