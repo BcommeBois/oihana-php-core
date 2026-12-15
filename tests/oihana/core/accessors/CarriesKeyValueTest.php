@@ -16,6 +16,15 @@ use stdClass;
  * `stdClass` cannot express : declared and never filled, declared and holding
  * `null`, and holding an ordinary value.
  */
+/**
+ * A document holding another typed document, to check nested paths.
+ */
+final class Shelf
+{
+    /** The article on the shelf, if any. */
+    public ?TypedArticle $article = null ;
+}
+
 final class TypedArticle
 {
     /** Declared with no default — uninitialized until something fills it. */
@@ -135,5 +144,33 @@ final class CarriesKeyValueTest extends TestCase
         $this->expectException( InvalidArgumentException::class ) ;
 
         carriesKeyValue( new TypedArticle() , '' ) ;
+    }
+
+    // ------------------------------------------- nested paths, on typed objects
+
+    public function testAnUninitializedNestedPropertyIsNotCarried(): void
+    {
+        $shelf          = new Shelf() ;
+        $shelf->article = new TypedArticle() ;
+
+        $this->assertFalse( carriesKeyValue( $shelf , 'article.tags'   ) ) ;
+        $this->assertTrue ( carriesKeyValue( $shelf , 'article.labels' ) ) ;
+        $this->assertTrue ( carriesKeyValue( $shelf , 'article.title'  ) ) ;
+    }
+
+    public function testAPathThroughAStepHoldingNullIsNotCarried(): void
+    {
+        $shelf = new Shelf() ;
+
+        $this->assertFalse( carriesKeyValue( $shelf , 'article.title' ) ) ;
+        $this->assertNull( $shelf->article ) ;
+    }
+
+    public function testAPathThroughAnUninitializedStepIsNotCarried(): void
+    {
+        $article = new TypedArticle() ;
+
+        $this->assertFalse( carriesKeyValue( $article , 'tags.first' ) ) ;
+        $this->assertArrayNotHasKey( 'tags' , get_object_vars( $article ) ) ;
     }
 }

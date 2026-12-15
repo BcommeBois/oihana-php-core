@@ -18,7 +18,8 @@ use InvalidArgumentException;
  * - Global wildcard "*" to clear the entire document
  *
  * The input can be an associative array or a stdClass-like object.
- * Intermediate paths are ensured to exist before deletion.
+ * A nested path that does not lead anywhere — a missing step, a step holding `null` or a
+ * scalar — is left alone : nothing is created and nothing is overwritten to reach it.
  *
  * @param array<array-key, mixed>|object $document  The data source (array or object) to operate on.
  * @param string|array<int, mixed> $key        The key path(s) to delete (e.g. "foo.bar" or ["foo.bar", "baz.*"]). A non-string entry is rejected.
@@ -167,6 +168,12 @@ function deleteKeyValue
         }
 
         $keys      = explode($separator, $targetKey);
+
+        if ( resolveParentPath( $document , $keys ) === null )
+        {
+            return $document ;
+        }
+
         $target    = &resolveReferencePath($document , $keys , $isArray ) ;
         $lastKey   = end($keys ) ;
 
@@ -206,6 +213,12 @@ function deleteKeyValue
     }
 
     $keys    = explode($separator, $key);
+
+    if ( resolveParentPath( $document , $keys ) === null )
+    {
+        return $document ;
+    }
+
     $parent  = &resolveReferencePath( $document , $keys , $isArray ) ;
     $lastKey = end($keys ) ;
 

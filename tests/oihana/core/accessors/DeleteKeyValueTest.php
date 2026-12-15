@@ -446,4 +446,31 @@ final class DeleteKeyValueTest extends TestCase
 
         $this->assertSame( [ 'name' => 'Alice' ] , get_object_vars( $result[ 'data' ] ) ) ;
     }
+
+    // -------- An absent path is left alone
+
+    public function testDeleteOnAMissingBranchCreatesNothing(): void
+    {
+        $this->assertSame( [ 'n' => 1 ] , deleteKeyValue( [ 'n' => 1 ] , 'missing.x' ) ) ;
+
+        $object = (object) [ 'n' => 1 ] ;
+        deleteKeyValue( $object , 'missing.x' ) ;
+        $this->assertEquals( (object) [ 'n' => 1 ] , $object ) ;
+    }
+
+    public function testDeleteThroughAScalarKeepsIt(): void
+    {
+        $object = (object) [ 'a' => 'Bob' ] ;
+        deleteKeyValue( $object , 'a.b' ) ;
+
+        $this->assertSame( 'Bob' , $object->a ) ;
+    }
+
+    public function testDeleteWildcardOnADeepMissingBranchCreatesNothing(): void
+    {
+        $object = (object) [ 'n' => 1 ] ;
+        deleteKeyValue( $object , 'a.missing.*' ) ;
+
+        $this->assertEquals( (object) [ 'n' => 1 ] , $object ) ;
+    }
 }

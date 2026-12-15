@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace oihana\core\accessors ;
 
-use Exception;
 use InvalidArgumentException;
 
 /**
@@ -13,6 +12,11 @@ use InvalidArgumentException;
  * This function returns the value associated with a flat or nested key from the given
  * array or object. It supports nested keys using a separator (default: '.').
  * If the path does not exist or a type mismatch occurs, the `$default` value is returned.
+ *
+ * Reading never changes the document : a nested path is walked with {@see resolveParentPath()},
+ * which creates nothing — a missing step, a step holding `null` or a scalar, an uninitialized
+ * typed property all give the `$default`, and the document is left as it was. Each step is read
+ * like a flat key, so a property served by `__get()` is followed.
  *
  * The structure type can be explicitly specified using `$isArray`, or it will be inferred automatically.
  *
@@ -74,19 +78,15 @@ function getKeyValue
     {
         $keys = explode( $separator , $key );
 
-        try
-        {
-            $parent  = &resolveReferencePath($document, $keys, $isArray);
-            $lastKey = end( $keys ) ;
-            return is_array( $parent ) ? ( $parent[ $lastKey ] ?? $default ) : $parent->{ $lastKey } ?? $default ;
-        }
-        // defensive: resolveReferencePath does not throw on valid input
-        // @codeCoverageIgnoreStart
-        catch ( Exception $exception )
+        $parent  = resolveParentPath( $document , $keys ) ;
+        $lastKey = end( $keys ) ;
+
+        if ( $parent === null )
         {
             return $default ;
         }
-        // @codeCoverageIgnoreEnd
+
+        return is_array( $parent ) ? ( $parent[ $lastKey ] ?? $default ) : ( $parent->{ $lastKey } ?? $default ) ;
     }
 
     if ( is_array( $document ) )

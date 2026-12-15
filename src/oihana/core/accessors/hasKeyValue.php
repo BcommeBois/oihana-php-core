@@ -18,8 +18,13 @@ use InvalidArgumentException;
  *
  * It can optionally force the document type (array or object) via the `$isArray` parameter.
  *
- * If any part of the path does not exist, `false` is returned. This function does not rely on
- * `__get()` or `__isset()` magic methods for objects.
+ * If any part of the path does not exist, `false` is returned. The key itself — the last segment
+ * of a path — is looked up without the `__get()` or `__isset()` magic methods : a magic property
+ * is not reported as existing. The steps before it are walked with {@see resolveParentPath()},
+ * which reads them like {@see getKeyValue()} does.
+ *
+ * Checking never changes the document : nothing is created along the path, and an uninitialized
+ * typed property on the way gives `false` instead of an error.
  *
  * @param array<array-key, mixed>|object $document   The document (array or object) to inspect.
  * @param string       $key        The key or property path to check. Supports nesting with separator.
@@ -88,8 +93,13 @@ function hasKeyValue
     try
     {
         $keys    = explode( $separator , $key ) ;
-        $parent  = &resolveReferencePath($document ,  $keys , $isArray ) ;
+        $parent  = resolveParentPath( $document , $keys ) ;
         $lastKey = end( $keys ) ;
+
+        if ( $parent === null )
+        {
+            return false ;
+        }
 
         if ( is_array( $parent ) )
         {
@@ -97,7 +107,7 @@ function hasKeyValue
         }
         else
         {
-            return is_object( $parent ) && property_exists( $parent , $lastKey ) ;
+            return property_exists( $parent , $lastKey ) ;
         }
     }
     // defensive: resolveReferencePath does not throw on valid input

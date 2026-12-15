@@ -9,6 +9,15 @@ use function oihana\core\accessors\hasKeyValue;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * A document holding a typed property that nothing has filled yet.
+ */
+final class UnfilledRecord
+{
+    /** Declared with no default — uninitialized. */
+    public null|array|string $object ;
+}
+
 final class HasKeyValueTest extends TestCase
 {
     public function testHasKeyInFlatArray(): void
@@ -102,5 +111,31 @@ final class HasKeyValueTest extends TestCase
 
         $this->assertTrue ( hasKeyValue( $inverse , 'data.name' ) ) ;
         $this->assertFalse( hasKeyValue( $inverse , 'data.nope' ) ) ;
+    }
+
+    // ------------------------------------------------- a check never writes
+
+    public function testAMissingStepIsNotCreated(): void
+    {
+        $doc = (object) [ 'x' => 1 ] ;
+
+        $this->assertFalse( hasKeyValue( $doc , 'a.b' ) ) ;
+        $this->assertEquals( (object) [ 'x' => 1 ] , $doc ) ;
+    }
+
+    public function testAStepHoldingAScalarIsKept(): void
+    {
+        $doc = (object) [ 'a' => 'Bob' ] ;
+
+        $this->assertFalse( hasKeyValue( $doc , 'a.b' ) ) ;
+        $this->assertSame( 'Bob' , $doc->a ) ;
+    }
+
+    public function testAnUninitializedTypedStepIsNotFound(): void
+    {
+        $doc = new UnfilledRecord() ;
+
+        $this->assertFalse( hasKeyValue( $doc , 'object.category' ) ) ;
+        $this->assertSame( [] , get_object_vars( $doc ) ) ;
     }
 }

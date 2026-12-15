@@ -32,7 +32,10 @@ use InvalidArgumentException;
  * unrelated caller means the public ones. A private or protected property of another
  * class reads as not carried — it was unreachable to that caller anyway.
  *
- * Nested paths are delegated to {@see hasKeyValue()}, which owns the traversal.
+ * On a nested path the same rule applies to the **last segment**, in the container the path
+ * leads to : the steps before it are walked with {@see resolveParentPath()}, which writes
+ * nothing. A step that is missing, holds `null` or is itself uninitialized means the key is
+ * not carried.
  *
  * @param array<array-key, mixed>|object $document  The document (array or object) to inspect.
  * @param string                         $key       The key or property path to check. Supports nesting with separator.
@@ -78,6 +81,19 @@ use InvalidArgumentException;
  * carriesKeyValue( $doc , 'user.name' ) ; // true
  * carriesKeyValue( $doc , 'user.age'  ) ; // false
  * ```
+ *
+ * ```php
+ * class Shelf
+ * {
+ *     public ?Article $article = null ;
+ * }
+ *
+ * $shelf          = new Shelf() ;
+ * $shelf->article = new Article() ;
+ *
+ * carriesKeyValue( $shelf , 'article.tags'   ) ; // false — declared, never filled
+ * carriesKeyValue( $shelf , 'article.labels' ) ; // true
+ * ```
  */
 function carriesKeyValue
 (
@@ -88,12 +104,18 @@ function carriesKeyValue
 )
 :bool
 {
-    if ( is_object( $document ) && !str_contains( $key , $separator ) )
-    {
-        assertDocumentKeyValid( $document , $key , $separator , $isArray ) ;
+    assertDocumentKeyValid( $document , $key , $separator , $isArray ) ;
 
-        return array_key_exists( $key , get_object_vars( $document ) ) ;
+    $keys    = explode( $separator , $key ) ;
+    $parent  = resolveParentPath( $document , $keys ) ;
+    $lastKey = end( $keys ) ;
+
+    if ( $parent === null )
+    {
+        return false ;
     }
 
-    return hasKeyValue( $document , $key , $separator , $isArray ) ;
+    return is_array( $parent )
+         ? array_key_exists( $lastKey , $parent )
+         : array_key_exists( $lastKey , get_object_vars( $parent ) ) ;
 }

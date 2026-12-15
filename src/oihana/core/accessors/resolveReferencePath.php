@@ -16,7 +16,9 @@ use function oihana\core\objects\ensureObjectPath;
  * ensuring that each intermediate level exists. It returns a reference to the parent
  * container that should contain the final key segment.
  *
- * It is typically used to prepare for read/write operations on nested values.
+ * ⚠️ It is meant to prepare a **write** : every missing step is created, and a step holding
+ * anything but an array or an object is replaced. Used to read, it would change the document
+ * it reads — use {@see resolveParentPath()} instead, which only looks.
  *
  * Requires external helpers:
  * - `ensureArrayPath()` (creates intermediate arrays)
@@ -68,6 +70,7 @@ use function oihana\core\objects\ensureObjectPath;
  *
  * @see ensureArrayPath()
  * @see ensureObjectPath()
+ * @see resolveParentPath() To find the same container without writing anything.
  *
  * @package oihana\core\accessors
  * @author  Marc Alcaraz (ekameleon)

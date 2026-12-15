@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ## [Unreleased]
 
 ### Added
+- **Accessors**
+  - Add the `oihana\core\accessors\resolveParentPath()` function : the container that holds the last segment of a key path, found **without writing anything** — `null` as soon as a step is missing, holds `null`, is an uninitialized typed property or holds a scalar. The reading counterpart of `resolveReferencePath()`, which creates the missing steps a write needs.
+
 - **Arrays**
   - Add the `oihana\core\arrays\overlay()` function : lays one array over another the way a configuration file is read — what the second says for a key is what applies to that key. Tables (associative arrays) are merged key by key, recursively ; **lists are replaced whole**, an empty one included, which is how an override says "none" ; any other value replaces what was there. It is the counterpart of `deepMerge()`, which appends to integer-keyed arrays, so an overriding list could only ever add to its base and never shorten it ; and not `array_replace_recursive()`, which replaces a list index by index — `[ 'x' ]` over `[ 'a' , 'b' , 'c' ]` gives `[ 'x' , 'b' , 'c' ]`, a list nobody wrote. Both behaviours are asserted next to it in the tests.
 
@@ -27,6 +30,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - **Strings**
   - Add the `oihana\core\strings\differingLines()` function : how far apart two texts are, in lines — the lines found on one side and not on the other, compared as a multiset and **without regard to their order**. A changed line counts two, an added or removed one counts one, lines that only moved count nothing ; zero only for two identical texts, one at least otherwise, so a trailing blank or a final line break still reads as a difference. A size, not a diff.
   - Add the `oihana\core\strings\escapeShellArgument()` function : quotes a value so a POSIX shell passes it to the program exactly as it is — between single quotes, a single quote inside written `'\''`, so nothing is expanded and nothing between backquotes is run. Unlike `escapeshellarg()`, the result does not depend on the locale, which after `setlocale( LC_ALL , '' )` in a `C` locale drops every byte that is not ASCII (`'Café'` becomes `'Caf'`). A NUL byte, which no command-line argument can carry, is refused. A test hands each quoted value to a real shell and reads back what the program received.
+
+### Fixed
+- **Accessors**
+  - Reading a nested key no longer changes the document read. `getKeyValue()`, `hasKeyValue()`, `carriesKeyValue()` and `deleteKeyValue()` walked a path with `resolveReferencePath()`, which is made to prepare a write : it creates every missing step, an empty array or `stdClass`, and replaces a step holding anything else. On an object the damage reached the caller — `getKeyValue( (object) [ 'a' => 'Bob' ] , 'a.b' )` left `{"a":{}}`, `deleteKeyValue( [ 'n' => 1 ] , 'missing.x' )` returned `{"n":1,"missing":[]}` —, and on a typed property that could not hold the step the mere check failed : `TypeError: Cannot assign stdClass to property …`. They now walk the path with the new `resolveParentPath()`, which writes nothing ; `deleteKeyValue()` takes a reference only once the path is found. `setKeyValue()` and `ensureKeyValue()`, which write, are unchanged.
+  - `carriesKeyValue()` applies its own rule to the last segment of a nested path instead of handing the path to `hasKeyValue()` : a nested typed property declared but never filled is no longer reported as carried.
+  - ⚠️ A step of a path served by `__get()` is now followed, the way a flat key already was : `getKeyValue( $doc , 'user.name' )` gives the name a magic `user` holds, where it gave the default — and wrote a dynamic `user` property on the object. The last segment keeps each function's rule : `hasKeyValue()` still does not report a magic property.
 
 ## [1.3.0] - 2026-10-18
 

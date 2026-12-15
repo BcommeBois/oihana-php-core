@@ -9,6 +9,15 @@ use function oihana\core\accessors\getKeyValue;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * A document holding a typed property that nothing has filled yet.
+ */
+final class UnfilledLine
+{
+    /** Declared with no default — uninitialized. */
+    public null|array|string $object ;
+}
+
 final class GetKeyValueTest extends TestCase
 {
     public function testGetValueFromArray(): void
@@ -139,5 +148,54 @@ final class GetKeyValueTest extends TestCase
     {
         $this->assertSame( 'Alice' , getKeyValue( [ 'data' => (object) [ 'name' => 'Alice' ] ] , 'data.name' ) ) ;
         $this->assertSame( 'Bob'   , getKeyValue( (object) [ 'data' => [ 'name' => 'Bob' ] ] , 'data.name' ) ) ;
+    }
+
+    // ------------------------------------------------- a read never writes
+
+    public function testAMissingStepIsNotCreated(): void
+    {
+        $doc = (object) [ 'x' => 1 ] ;
+
+        $this->assertSame( 'none' , getKeyValue( $doc , 'a.b' , 'none' ) ) ;
+        $this->assertEquals( (object) [ 'x' => 1 ] , $doc ) ;
+    }
+
+    public function testAStepHoldingNullIsKept(): void
+    {
+        $doc = (object) [ 'a' => null ] ;
+
+        $this->assertNull( getKeyValue( $doc , 'a.b' ) ) ;
+        $this->assertNull( $doc->a ) ;
+    }
+
+    public function testAStepHoldingAScalarIsKept(): void
+    {
+        $doc = (object) [ 'a' => 'Bob' ] ;
+
+        $this->assertSame( 'none' , getKeyValue( $doc , 'a.b' , 'none' ) ) ;
+        $this->assertSame( 'Bob' , $doc->a ) ;
+    }
+
+    public function testAnUninitializedTypedStepGivesTheDefault(): void
+    {
+        $doc = new UnfilledLine() ;
+
+        $this->assertSame( 'none' , getKeyValue( $doc , 'object.category' , 'none' ) ) ;
+        $this->assertSame( [] , get_object_vars( $doc ) ) ;
+    }
+
+    public function testAPathFollowsAMagicProperty(): void
+    {
+        $doc = new class
+        {
+            public function __get( string $name ) :mixed
+            {
+                return $name === 'user' ? (object) [ 'name' => 'Ann' ] : null ;
+            }
+        } ;
+
+        $this->assertSame( 'Ann'  , getKeyValue( $doc , 'user.name'  , 'none' ) ) ;
+        $this->assertSame( 'none' , getKeyValue( $doc , 'other.name' , 'none' ) ) ;
+        $this->assertSame( [] , get_object_vars( $doc ) ) ;
     }
 }

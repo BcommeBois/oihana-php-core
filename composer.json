@@ -41,6 +41,7 @@
             "src/oihana/core/accessors/ensureKeyValue.php" ,
             "src/oihana/core/accessors/getKeyValue.php" ,
             "src/oihana/core/accessors/hasKeyValue.php" ,
+            "src/oihana/core/accessors/resolveParentPath.php" ,
             "src/oihana/core/accessors/resolveReferencePath.php" ,
             "src/oihana/core/accessors/setKeyValue.php" ,
             
