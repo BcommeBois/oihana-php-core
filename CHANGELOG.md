@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Changed
+- **Container**
+  - `oihana\core\container\resolveDependency()` takes any value : an object is returned as it came. An option that may hold either the object it stands for or the identifier of its service is read in one line, without `is_string( $x ) ? resolveDependency( $x , $container ) : $x`. A string is resolved as before ; any other value — `null`, a number, an array, a boolean — gives the default, as `null` did. No call breaks : an object used to throw a `TypeError`.
+
 ### Added
 - **Dates**
   - Add the `oihana\core\date\DateFormat::ZULU` constant : ISO-8601 in UTC, to the second, with a literal `Z` — `2025-07-20T07:30:00Z`. The form a database writes to the second ; a date computed with `formatDateTime()` next to such dates takes it to read the same. `ZULU_MILLI`, the default, keeps the milliseconds.

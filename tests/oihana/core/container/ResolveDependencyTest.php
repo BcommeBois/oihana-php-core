@@ -117,6 +117,33 @@ final class ResolveDependencyTest extends TestCase
     }
 
     /**
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testReturnsAnObjectAsItCame(): void
+    {
+        $service   = new stdClass();
+        $container = $this->container([ 'svc' => new stdClass() ]);
+
+        $this->assertSame( $service , resolveDependency( $service , $container , new stdClass() ) );
+        $this->assertSame( $service , resolveDependency( $service ) , 'without a container' );
+    }
+
+    /**
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function testReturnsDefaultWhenDependencyIsNeitherAStringNorAnObject(): void
+    {
+        $default   = new stdClass();
+        $container = $this->container([ '12' => new stdClass() ]);
+
+        $this->assertSame( $default , resolveDependency( 12 , $container , $default ) , 'only a string is an identifier' );
+        $this->assertSame( $default , resolveDependency( [ 'svc' ] , $container , $default ) );
+        $this->assertSame( $default , resolveDependency( false , $container , $default ) );
+    }
+
+    /**
      * @throws NotFoundExceptionInterface
      */
     public function testPropagatesAContainerException(): void
