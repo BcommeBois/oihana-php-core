@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Added
 - **Dates**
   - Add the `oihana\core\date\DateFormat::ZULU` constant : ISO-8601 in UTC, to the second, with a literal `Z` — `2025-07-20T07:30:00Z`. The form a database writes to the second ; a date computed with `formatDateTime()` next to such dates takes it to read the same. `ZULU_MILLI`, the default, keeps the milliseconds.
+  - Add the `oihana\core\date\Timezone` class and its `Timezone::UTC` constant (`'UTC'`) : `formatDateTime()` and `now()` take it as their default timezone, and `formatDateTime()` converts to it before writing a literal `Z` — the identifier is written once.
 
 ## [1.4.0] - 2026-12-15
 

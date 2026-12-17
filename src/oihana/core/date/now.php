@@ -12,7 +12,7 @@ use DateInvalidTimeZoneException;
  * format ends on a literal `Z`, the ISO-8601 designator for UTC, the result is converted to
  * UTC whichever timezone is asked for — see {@see formatDateTime()} for the full rule.
  *
- * @param string      $timezone The timezone identifier (e.g., 'Europe/Paris'). Defaults to 'UTC'.
+ * @param string      $timezone The timezone identifier (e.g., 'Europe/Paris'). Defaults to {@see Timezone::UTC}.
  * @param string|null $format   The date format string compatible with DateTime::format(). Defaults to
  *                              {@see DateFormat::DEFAULT} (ISO 8601 UTC with milliseconds).
  *
@@ -37,7 +37,7 @@ use DateInvalidTimeZoneException;
  * @author  Marc Alcaraz (ekameleon)
  * @since   1.0.0
  */
-function now( string $timezone = 'UTC' , ?string $format = DateFormat::DEFAULT ): string
+function now( string $timezone = Timezone::UTC , ?string $format = DateFormat::DEFAULT ): string
 {
     return formatDateTime( 'now' , $timezone , $format );
 }

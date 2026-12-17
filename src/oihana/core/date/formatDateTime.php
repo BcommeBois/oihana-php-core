@@ -22,7 +22,7 @@ use DateTimeZone;
  * in its own timezone, that token already saying which one it is.
  *
  * @param string|null $date     The input date/time string to format. If null, "now" is used.
- * @param string      $timezone The timezone identifier (e.g., 'Europe/Paris'). Defaults to 'UTC'.
+ * @param string      $timezone The timezone identifier (e.g., 'Europe/Paris'). Defaults to {@see Timezone::UTC}.
  * @param string|null $format   The date format string compatible with DateTime::format(). If null,
  *                              {@see DateFormat::DEFAULT} is used (ISO 8601 UTC with milliseconds).
  *
@@ -47,7 +47,7 @@ use DateTimeZone;
  * @author  Marc Alcaraz (ekameleon)
  * @since   1.0.0
  */
-function formatDateTime( ?string $date = null , string $timezone = 'UTC' , ?string $format = DateFormat::DEFAULT ): string
+function formatDateTime( ?string $date = null , string $timezone = Timezone::UTC , ?string $format = DateFormat::DEFAULT ): string
 {
     if ( !isValidTimezone( $timezone ) )
     {
@@ -73,7 +73,7 @@ function formatDateTime( ?string $date = null , string $timezone = 'UTC' , ?stri
 
     if ( hasLiteralZulu( $format ) )
     {
-        $dateTime = $dateTime->setTimezone( new DateTimeZone( 'UTC' ) ) ;
+        $dateTime = $dateTime->setTimezone( new DateTimeZone( Timezone::UTC ) ) ;
     }
 
     return $dateTime->format( $format ) ;
