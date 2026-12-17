@@ -20,6 +20,7 @@ final class HasLiteralZuluTest extends TestCase
         $this->assertTrue( hasLiteralZulu( 'Y-m-d\TH:i:s.v\Z' ) );
         $this->assertTrue( hasLiteralZulu( 'Ymd\THis\Z' ) );
         $this->assertTrue( hasLiteralZulu( DateFormat::DEFAULT ) );
+        $this->assertTrue( hasLiteralZulu( DateFormat::ZULU ) );
         $this->assertTrue( hasLiteralZulu( DateFormat::ZULU_MILLI ) );
     }
 

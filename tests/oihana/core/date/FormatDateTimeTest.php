@@ -159,6 +159,12 @@ class FormatDateTimeTest extends TestCase
             '2025-07-20T07:30:00.000Z' ,
             formatDateTime('2025-07-20 09:30:00', 'Europe/Paris', DateFormat::DEFAULT)
         );
+
+        $this->assertSame
+        (
+            '2025-07-20T07:30:00Z' ,
+            formatDateTime('2025-07-20 09:30:00', 'Europe/Paris', DateFormat::ZULU)
+        );
     }
 
     /**
