@@ -185,6 +185,7 @@
             "src/oihana/core/env/isWeb.php",
             "src/oihana/core/env/isWindows.php",
             "src/oihana/core/env/phpVersion.php",
+            "src/oihana/core/env/processUserName.php",
             "src/oihana/core/env/programLocations.php",
             
             "src/oihana/core/helpers/conditions.php",
