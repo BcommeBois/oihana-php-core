@@ -144,6 +144,7 @@
             "src/oihana/core/date/isWeekend.php",
             "src/oihana/core/date/nextTimeOfDay.php",
             "src/oihana/core/date/now.php",
+            "src/oihana/core/date/parseDateTime.php",
             "src/oihana/core/date/startOfDay.php",
             "src/oihana/core/date/startOfMonth.php",
             "src/oihana/core/date/startOfWeek.php",

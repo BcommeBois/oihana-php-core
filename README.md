@@ -94,9 +94,10 @@ Reading cron expressions:
 ### 📅 Date (`oihana\core\date`)
 
 Date manipulation and validation:
-- `formatDateTime()`
+- `formatDateTime()` — writes a date string, or a date, in a format and a timezone
 - `isDate()`, `isValidTimezone()`
 - `now()`
+- `parseDateTime()` — reads a date, or `null` when there is none or it cannot be read
 - `nextTimeOfDay()` — the next moment it is `HH:MM`, strictly after a given one
 
 ### 📄 Documents (`oihana\core\documents`)

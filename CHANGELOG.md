@@ -7,10 +7,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ## [Unreleased]
 
 ### Changed
+- **Dates**
+  - `oihana\core\date\formatDateTime()` takes a date too (`DateTimeInterface`), not only a string (2026-12-22) : `formatDateTime( $date , format : DateFormat::ZULU )` writes a date read with `parseDateTime()` without turning it back into a string. A date keeps its own timezone — `$timezone` only interprets a string — and is converted to UTC for a literal `Z`, as a string is. No call breaks : a string and `null` are read as before.
+
 - **Container**
   - `oihana\core\container\resolveDependency()` takes any value : an object is returned as it came. An option that may hold either the object it stands for or the identifier of its service is read in one line, without `is_string( $x ) ? resolveDependency( $x , $container ) : $x`. A string is resolved as before ; any other value — `null`, a number, an array, a boolean — gives the default, as `null` did. No call breaks : an object used to throw a `TypeError`.
 
 ### Added
+- **Dates**
+  - Add the `oihana\core\date\parseDateTime()` function (2026-12-22) : the date a string tells, as a `DateTimeImmutable`, or `null` when the string is `null`, empty or blank, cannot be read, or when the timezone is not one. It never throws, where `formatDateTime()` throws on a date it cannot read. `$timezone` interprets a string without an offset, UTC by default ; a string with one keeps it.
+
 - **Env**
   - Add the `oihana\core\env\processUserName()` function : the name of the system account the process runs as — its effective user, `www-data` under a web server, the account that launched a console command. It says who did something when no authenticated user is at hand, as in the trace a console command writes. `null` when it cannot be known : without the `posix` extension, or for an id no account bears.
 

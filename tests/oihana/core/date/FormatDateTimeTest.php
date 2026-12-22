@@ -9,6 +9,7 @@ use oihana\core\date\DateFormat;
 use DateInvalidTimeZoneException;
 use DateMalformedStringException;
 use DateTime;
+use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 
@@ -222,5 +223,33 @@ class FormatDateTimeTest extends TestCase
             '\\7200' ,
             formatDateTime('2025-07-20 09:30:00', 'Europe/Paris', '\\\\Z')
         );
+    }
+
+    /**
+     * A date keeps its own timezone : `$timezone` only interprets a string.
+     *
+     * @return void
+     * @throws DateInvalidTimeZoneException
+     * @throws DateMalformedStringException
+     */
+    public function testADateKeepsItsOwnTimezone(): void
+    {
+        $date = new DateTimeImmutable( '2025-07-20T09:30:00+02:00' ) ;
+
+        $this->assertSame( '2025-07-20T09:30:00+02:00' , formatDateTime( $date , 'Asia/Tokyo' , DATE_ATOM ) ) ;
+        $this->assertSame( '2025-07-20T09:30:00+02:00' , $date->format( DATE_ATOM ) , 'the date given is not changed' ) ;
+    }
+
+    /**
+     * A date written with a literal Z is converted to UTC first, as a string is.
+     *
+     * @return void
+     * @throws DateInvalidTimeZoneException
+     * @throws DateMalformedStringException
+     */
+    public function testADateIsConvertedToUtcForALiteralZ(): void
+    {
+        $this->assertSame( '2025-07-20T07:30:00Z'     , formatDateTime( new DateTimeImmutable( '2025-07-20T09:30:00+02:00' ) , format : DateFormat::ZULU ) ) ;
+        $this->assertSame( '2025-07-20T07:30:00.000Z' , formatDateTime( new DateTime( '2025-07-20T09:30:00+02:00' ) ) , 'a mutable date, the default format' ) ;
     }
 }
