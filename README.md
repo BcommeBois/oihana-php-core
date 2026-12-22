@@ -94,6 +94,7 @@ Reading cron expressions:
 ### 📅 Date (`oihana\core\date`)
 
 Date manipulation and validation:
+- `formatDate()` — writes a date in a format, in UTC for a literal `Z`, and never throws
 - `formatDateTime()` — writes a date string, or a date, in a format and a timezone
 - `isDate()`, `isValidTimezone()`
 - `now()`

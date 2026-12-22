@@ -15,8 +15,8 @@ use DateTimeZone;
  * The `$timezone` parameter is used only to **interpret** the input date string, and
  * only when that string does not carry an offset of its own — `2025-07-20T09:30:00+02:00`
  * says which moment it is, so PHP's own parser ignores `$timezone` for it. A date
- * ({@see DateTimeInterface}) is not interpreted : it keeps its own timezone, read with
- * {@see parseDateTime()} or made elsewhere.
+ * ({@see DateTimeInterface}) is not interpreted : it is written by {@see formatDate()},
+ * in its own timezone. {@see formatDate()} writes a date without ever throwing.
  *
  * The moment is then **rendered** in the timezone it was parsed in, except when
  * `$format` asks for a literal `Z` (an escaped `\Z`, as in the default format) : `Z` is
@@ -65,15 +65,18 @@ function formatDateTime( DateTimeInterface|string|null $date = null , string $ti
         throw new DateInvalidTimeZoneException("Invalid timezone: '{$timezone}'");
     }
 
+    if ( $date instanceof DateTimeInterface )
+    {
+        return formatDate( $date , $format ) ;
+    }
+
     try
     {
-        $dateTime = $date instanceof DateTimeInterface
-                  ? DateTimeImmutable::createFromInterface( $date )
-                  : new DateTimeImmutable( $date ?? 'now' , new DateTimeZone( $timezone ) ) ;
+        $dateTime = new DateTimeImmutable( $date ?? 'now' , new DateTimeZone( $timezone ) ) ;
     }
     catch ( Exception $exception )
     {
-        $input = is_string( $date ) ? $date : 'now' ;
+        $input = $date ?? 'now' ;
         throw new DateMalformedStringException
         (
             "Malformed date string: '{$input}'" ,
@@ -82,12 +85,5 @@ function formatDateTime( DateTimeInterface|string|null $date = null , string $ti
         ) ;
     }
 
-    $format ??= DateFormat::DEFAULT ;
-
-    if ( hasLiteralZulu( $format ) )
-    {
-        $dateTime = $dateTime->setTimezone( new DateTimeZone( Timezone::UTC ) ) ;
-    }
-
-    return $dateTime->format( $format ) ;
+    return formatDate( $dateTime , $format ) ;
 }
