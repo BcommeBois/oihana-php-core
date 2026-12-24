@@ -10,7 +10,7 @@ namespace oihana\core\strings;
  * Wraps the expression with `$left` and `$right`.
  *
  * Handles arrays by joining their values with `$separator`.
- * Leading/trailing `$left` or `$right` characters are trimmed to avoid duplication.
+ * An expression already between them ({@see isEnclosed()}) is left as it is, to avoid duplication.
  *
  * - If `$expression` is an array, its values are concatenated with `$separator`.
  * - If `$right` is null, it defaults to the value of `$left`.
@@ -21,7 +21,7 @@ namespace oihana\core\strings;
  * @param string|null $right      The right string to append. Defaults to `$left` if null.
  * @param bool        $flag       Whether to apply the wrapping (default: true).
  * @param string      $separator  Separator used when joining array values (default: space).
- * @param bool        $trim       Whether to trim existing `$left`/`$right` characters (default: true).
+ * @param bool        $trim       Whether to leave an expression already between `$left` and `$right` as it is (default: true).
  *
  * @return string The wrapped expression if `$flag` is true; otherwise the original expression as string.
  *
@@ -34,7 +34,8 @@ namespace oihana\core\strings;
  * echo between('x', '<', '>');          // '<x>'
  * echo between(['a', 'b'], '[', ']');  // '[a b]'
  * echo between('y', '"', null, false); // 'y'
- * echo between('[test]', '[', ']');    // '[test]' (trims duplicate brackets)
+ * echo between('[test]', '[', ']');    // '[test]' (already between them)
+ * echo between('[a], [b]', '[', ']');  // '[[a], [b]]'
  * ```
  */
 function between
@@ -69,7 +70,7 @@ function between
 
     if (
         !$flag ||
-        ( $trim && str_starts_with( $expression , $left ) && str_ends_with( $expression , $right ) )
+        ( $trim && isEnclosed( $expression , $left , $right ) )
     )
     {
         return $expression;

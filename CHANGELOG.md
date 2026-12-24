@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Fixed
+- **Strings**
+  - `oihana\core\strings\between()` wraps two pairs side by side (2026-12-24) : `betweenParentheses( '(a) || (b)' )` gives `((a) || (b))`. It read the two ends only, took the expression for already wrapped and gave it back without the parentheses asked for : in a condition, what came next then applied to the last pair alone. `betweenBrackets()` and `betweenBraces()` follow the same rule ; quotes, whose two sides are the same, are read as before. An expression really between its delimiters — `(a || b)`, `((a) || (b))` — is still left as it is. ⚠️ A caller that relied on `(a) + (b)` coming back bare gets `((a) + (b))`.
+
 ### Changed
 - **Dates**
   - `oihana\core\date\formatDateTime()` takes a date too (`DateTimeInterface`), not only a string (2026-12-22) : a date is written by `formatDate()`, in its own timezone — `$timezone` only interprets a string — and converted to UTC for a literal `Z`, as a string is. No call breaks : a string and `null` are read as before.
@@ -14,6 +18,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   - `oihana\core\container\resolveDependency()` takes any value : an object is returned as it came. An option that may hold either the object it stands for or the identifier of its service is read in one line, without `is_string( $x ) ? resolveDependency( $x , $container ) : $x`. A string is resolved as before ; any other value — `null`, a number, an array, a boolean — gives the default, as `null` did. No call breaks : an object used to throw a `TypeError`.
 
 ### Added
+- **Strings**
+  - Add the `oihana\core\strings\isEnclosed()` function (2026-12-24) : whether a string is between a pair of delimiters, parentheses by default — the one it starts with is closed by the one it ends with. `(a || b)` is, `(a) || (b)` is not. A delimiter in a quoted text closes nothing.
+
 - **Dates**
   - Add the `oihana\core\date\formatDate()` function (2026-12-22) : writes a date (`DateTimeInterface`) in a format — in its own timezone, or in UTC when the format asks for a literal `Z`. Nothing is read, so it never throws, where `formatDateTime()` declares the exceptions of a string it reads : a caller that writes a date it already holds has no exception to name. `formatDateTime()` writes through it.
   - Add the `oihana\core\date\parseDateTime()` function (2026-12-22) : the date a string tells, as a `DateTimeImmutable`, or `null` when the string is `null`, empty or blank, cannot be read, or when the timezone is not one. It never throws, where `formatDateTime()` throws on a date it cannot read. `$timezone` interprets a string without an offset, UTC by default ; a string with one keeps it.

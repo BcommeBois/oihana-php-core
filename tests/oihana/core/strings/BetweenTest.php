@@ -89,6 +89,13 @@ class BetweenTest extends TestCase
         // Scénarios de sécurité
         yield 'partially wrapped right side only' => ['test]', '[', ']', '[test]]'];
         yield 'partially wrapped left side only' => ['[test', '[', ']', '[[test]'];
+
+        // Two pairs side by side start and end with the delimiters without being between them
+        yield 'two pairs of parentheses side by side' => ['(a) || (b)', '(', ')', '((a) || (b))'];
+        yield 'two pairs of brackets side by side' => ['[a], [b]', '[', ']', '[[a], [b]]'];
+        yield 'two pairs of braces side by side' => ['{a}/{b}', '{', '}', '{{a}/{b}}'];
+        yield 'one pair around two' => ['((a) || (b))', '(', ')', '((a) || (b))'];
+        yield 'one delimiter for both sides' => ['"a"', '"', '"', '"a"'];
     }
 
     #[DataProvider( 'trimmingDataProvider' )]

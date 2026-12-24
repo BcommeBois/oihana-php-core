@@ -274,6 +274,7 @@
             "src/oihana/core/strings/kebab.php",
             "src/oihana/core/strings/key.php",
             "src/oihana/core/strings/keyValue.php",
+            "src/oihana/core/strings/isEnclosed.php",
             "src/oihana/core/strings/isRegexp.php",
             "src/oihana/core/strings/isQuote.php",
             "src/oihana/core/strings/isQuoted.php",
